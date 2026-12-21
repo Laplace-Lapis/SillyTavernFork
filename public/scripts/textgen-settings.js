@@ -1061,7 +1061,7 @@ export function initTextGenSettings() {
     $('#textgen_logit_bias_new_entry').on('click', () => createNewLogitBiasEntry(textgenerationwebui_settings.logit_bias, BIAS_KEY));
 
     $('#openrouter_providers_text').on('change', function () {
-        const selectedProviders = $(this).val();
+        const selectedProviders = Array.from(this.selectedOptions).map(option => option.value);
 
         // Not a multiple select?
         if (!Array.isArray(selectedProviders)) {
