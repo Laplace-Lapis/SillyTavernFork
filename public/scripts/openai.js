@@ -61,6 +61,8 @@ import {
     getStringHash,
     getVideoDurationFromDataURL,
     isDataURL,
+    isFalseBoolean,
+    isTrueBoolean,
     isUuid,
     isValidUrl,
     parseJsonFile,
@@ -7408,6 +7410,49 @@ export function initOpenAI() {
             }),
         ],
         helpString: 'Gets or sets the OpenRouter providers for Chat Completion. Omit the argument to read the current selection.',
+    }));
+    SlashCommandParser.addCommandObject(SlashCommand.fromProps({
+        name: 'openrouter-quantizations',
+        callback: (_args, value) => {
+            if (value) {
+                const quantizations = JSON.parse(String(value));
+                if (!Array.isArray(quantizations) || !quantizations.every(quantization => typeof quantization === 'string')) {
+                    throw new Error('OpenRouter quantizations must be a JSON array of strings.');
+                }
+                oai_settings.openrouter_quantizations = quantizations;
+                $('#openrouter_quantizations_chat').val(quantizations).trigger('change.select2');
+                saveSettingsDebounced();
+            }
+            return JSON.stringify(oai_settings.openrouter_quantizations);
+        },
+        returns: 'JSON array of selected OpenRouter quantizations',
+        unnamedArgumentList: [
+            SlashCommandArgument.fromProps({
+                description: 'JSON array of quantization levels; [] clears the selection',
+                typeList: [ARGUMENT_TYPE.LIST],
+            }),
+        ],
+        helpString: 'Gets or sets the OpenRouter quantizations for Chat Completion. Omit the argument to read the current selection.',
+    }));
+    SlashCommandParser.addCommandObject(SlashCommand.fromProps({
+        name: 'openrouter-allow-fallbacks',
+        callback: (_args, value) => {
+            if (value) {
+                if (!isTrueBoolean(String(value)) && !isFalseBoolean(String(value))) {
+                    throw new Error('OpenRouter allow fallbacks must be true or false.');
+                }
+                $('#openrouter_allow_fallbacks').prop('checked', isTrueBoolean(String(value))).trigger('input');
+            }
+            return String(!!oai_settings.openrouter_allow_fallbacks);
+        },
+        returns: 'whether OpenRouter may fall back to other providers',
+        unnamedArgumentList: [
+            SlashCommandArgument.fromProps({
+                description: 'allow fallback providers',
+                typeList: [ARGUMENT_TYPE.BOOLEAN],
+            }),
+        ],
+        helpString: 'Gets or sets whether OpenRouter may fall back to other providers for Chat Completion. Omit the argument to read the current value.',
     }));
 
     SlashCommandParser.addCommandObject(SlashCommand.fromProps({

@@ -51,6 +51,8 @@ const CC_COMMANDS = [
     'api-url',
     'model',
     'openrouter-providers',
+    'openrouter-quantizations',
+    'openrouter-allow-fallbacks',
     'proxy',
     'stop-strings',
     'start-reply-with',
@@ -79,6 +81,12 @@ const TC_COMMANDS = [
     'regex-preset',
 ];
 
+const OPENROUTER_COMMANDS = [
+    'openrouter-providers',
+    'openrouter-quantizations',
+    'openrouter-allow-fallbacks',
+];
+
 const FANCY_NAMES = {
     'custom-connection': 'Custom connection',
     'api': 'API',
@@ -86,6 +94,8 @@ const FANCY_NAMES = {
     'preset': 'Settings Preset',
     'model': 'Model',
     'openrouter-providers': 'OpenRouter Providers',
+    'openrouter-quantizations': 'OpenRouter Quantizations',
+    'openrouter-allow-fallbacks': 'OpenRouter Allow Fallbacks',
     'proxy': 'Proxy Preset',
     'sysprompt-state': 'Use System Prompt',
     'sysprompt': 'System Prompt Name',
@@ -157,6 +167,8 @@ const profilesProvider = () => [
  * @property {string} [preset] Settings Preset
  * @property {string} [model] Model
  * @property {string} [openrouter-providers] JSON array of OpenRouter providers
+ * @property {string} [openrouter-quantizations] JSON array of OpenRouter quantizations
+ * @property {string} [openrouter-allow-fallbacks] Whether OpenRouter may fall back to other providers
  * @property {string} [proxy] Proxy Preset
  * @property {string} [instruct] Instruct Template
  * @property {string} [context] Context Template
@@ -218,8 +230,8 @@ async function readProfileFromCommands(mode, profile, cleanUp = false) {
                 continue;
             }
 
-            // The provider selection only belongs to OpenRouter. Other profiles must not show or overwrite it.
-            if (command === 'openrouter-providers' && oai_settings.chat_completion_source !== 'openrouter') {
+            // OpenRouter routing settings only belong to OpenRouter. Other profiles must not show or overwrite them.
+            if (OPENROUTER_COMMANDS.includes(command) && oai_settings.chat_completion_source !== 'openrouter') {
                 delete profile[command];
                 continue;
             }
